@@ -28,45 +28,62 @@ const UserCard = ({ user }) => {
   };
 
   return (
-    <div className="card grid-rows-1 bg-base-300 w-96 shadow-xl p-3">
-      <figure>
-        <img src={photoURL} alt="Shoes" />
+    <div className="card bg-base-350 w-96 border border-gray-800 shadow-2xl rounded-3xl overflow-hidden hover:shadow-primary/10 transition-all duration-300 transform hover:-translate-y-1">
+      <figure className="relative h-80 w-full overflow-hidden bg-neutral">
+        <img 
+          src={photoURL} 
+          alt={`${firstName} ${lastName}`} 
+          className="w-full h-full object-cover object-top"
+        />
+        {gender && (
+          <div className="absolute top-4 right-4 bg-black/60 backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold text-green-450 border border-white/10 uppercase tracking-wider">
+            {gender}
+          </div>
+        )}
       </figure>
-      <div className="card-body">
-        <h2 className="card-title">{firstName + " " + lastName}</h2>
-        {age && gender && <p>{age + ", " + gender}</p>}
-        <p>{about}</p>
-        {skills && skills.length > 0 && (
-          <div>
-            <h3 className="font-semibold">Skills:</h3>
+      <div className="card-body p-6">
+        <div className="flex items-baseline justify-between">
+          <h2 className="card-title text-2xl font-extrabold text-white">
+            {firstName} {lastName}
+          </h2>
+          {age && <span className="text-xl font-bold text-gray-400">{age}</span>}
+        </div>
+        <p className="text-gray-300 text-sm mt-2 leading-relaxed italic">
+          "{about || "No bio yet."}"
+        </p>
+        
+        {skills && skills.filter(s => s && s.trim()).length > 0 && (
+          <div className="mt-4">
+            <h3 className="font-bold text-xs uppercase tracking-wider text-gray-500 mb-2">
+              Skills
+            </h3>
             <div className="flex flex-wrap gap-2">
-              {skills.map((skill, index) => (
-                <span
-                  key={index}
-                  className="bg-blue-200 text-blue-700 px-2 py-1 rounded-lg text-sm"
-                >
-                  {skill.trim()}
-                </span>
-              ))}
+              {skills
+                .filter(skill => skill && skill.trim())
+                .map((skill, index) => (
+                  <span
+                    key={index}
+                    className="badge badge-outline border-green-500/30 text-green-400 font-medium px-3 py-2.5 text-xs rounded-xl"
+                  >
+                    {skill.trim()}
+                  </span>
+                ))}
             </div>
           </div>
         )}
-        <div className="card-actions justify-center my-4">
+        
+        <div className="card-actions justify-between mt-6 pt-4 border-t border-gray-800">
           <button
-            className="btn btn-accent"
-            onClick={() => {
-              handleSendRequest("ignored", _id);
-            }}
+            className="btn btn-ghost hover:bg-red-950/20 text-red-500 rounded-2xl flex-1 mr-2"
+            onClick={() => handleSendRequest("ignored", _id)}
           >
-            Ignore
+            🚫 Ignore
           </button>
           <button
-            className="btn btn-secondary"
-            onClick={() => {
-              handleSendRequest("intrested", _id);
-            }}
+            className="btn btn-primary shadow-lg shadow-primary/20 rounded-2xl flex-1 ml-2"
+            onClick={() => handleSendRequest("intrested", _id)}
           >
-            Intrested
+            💖 Interested
           </button>
         </div>
       </div>

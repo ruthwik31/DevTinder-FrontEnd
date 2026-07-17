@@ -1,5 +1,5 @@
 import axios from "axios";
-import React, { useState } from "react";
+import React, { useEffect } from "react";
 import { BASE_URL } from "../utils/constants";
 import { useDispatch, useSelector } from "react-redux";
 import { addRequests, removeRequest } from "../utils/requestSlice";
@@ -7,11 +7,10 @@ import { addRequests, removeRequest } from "../utils/requestSlice";
 const Requests = () => {
   const dispatch = useDispatch();
   const requests = useSelector((store) => store.request);
-  console.log(requests);
 
   const reviewRequest = async (status, _id) => {
     try {
-      const res = await axios.post(
+      await axios.post(
         BASE_URL + "/request/review" + "/" + status + "/" + _id,
         {},
         { withCredentials: true }
@@ -24,74 +23,88 @@ const Requests = () => {
 
   const fetchRequests = async () => {
     try {
-      const requests = await axios.get(BASE_URL + "/user/requests/recieved", {
+      const requestsRes = await axios.get(BASE_URL + "/user/requests/recieved", {
         withCredentials: true,
       });
-      dispatch(addRequests(requests.data.connectionRequests));
-      //   console.log(requests.data.connectionRequests);
+      dispatch(addRequests(requestsRes.data.connectionRequests));
     } catch (error) {
       console.log(error);
     }
   };
 
-  useState(() => {
+  useEffect(() => {
     fetchRequests();
   }, []);
-  if (!requests) return;
-  if (requests.length == 0)
+
+  if (!requests) return null;
+
+  if (requests.length === 0)
     return (
-      <>
-        <h1 className="flex justify-center text-2xl my-10 text-green-300">
-          No Requests found
-        </h1>
-      </>
+      <div className="flex flex-col items-center justify-center min-h-[60vh]">
+        <div className="card bg-base-300 w-96 shadow-xl p-8 border border-neutral-700 text-center animate-fade-in">
+          <div className="text-6xl mb-4">📭</div>
+          <h2 className="text-2xl font-bold text-gray-200 mb-2">No Requests</h2>
+          <p className="text-gray-400">
+            You don't have any pending requests. Swipe on the feed to discover matches!
+          </p>
+        </div>
+      </div>
     );
 
   return (
-    <div className=" text-center my-10">
-      <h1 className="font-bold text-3xl text-pink-400 p-4">
-        Requests ({requests.length})
+    <div className="max-w-2xl mx-auto px-4 my-10">
+      <h1 className="font-extrabold text-4xl text-center mb-8 bg-gradient-to-r from-pink-400 to-purple-500 bg-clip-text text-transparent">
+        Pending Requests ({requests.length})
       </h1>
-      {requests.map((request) => {
-        const { _id, firstName, lastName, photoURL, age, gender, about } =
-          request.fromUserId;
+      
+      <div className="space-y-4">
+        {requests.map((request) => {
+          const { _id, firstName, lastName, photoURL, age, gender, about } =
+            request.fromUserId;
 
-        return (
-          <div
-            key={_id}
-            className="flex justify-between items-center m-2 p-2  rounded-lg bg-base-300 w-2/3 mx-auto"
-          >
-            <div>
-              <img
-                alt="photo"
-                className="w-14 h-14 rounded-full object-contain"
-                src={photoURL}
-              />
+          return (
+            <div
+              key={request._id}
+              className="flex flex-col sm:flex-row items-center justify-between p-5 rounded-2xl bg-base-300 border border-gray-800 shadow-xl gap-4 hover:border-pink-500/30 transition-all duration-300"
+            >
+              <div className="flex items-center gap-4 w-full sm:w-auto">
+                <img
+                  alt={`${firstName} ${lastName}`}
+                  className="w-16 h-16 rounded-full border border-pink-500/50 object-cover shadow-md"
+                  src={photoURL}
+                />
+                <div className="text-left">
+                  <h2 className="font-bold text-xl text-white">
+                    {firstName} {lastName}
+                  </h2>
+                  {age && gender && (
+                    <p className="text-sm text-gray-400 font-semibold mb-1">
+                      {age} • {gender}
+                    </p>
+                  )}
+                  <p className="text-sm text-gray-350 line-clamp-2 max-w-sm">
+                    {about}
+                  </p>
+                </div>
+              </div>
+              <div className="flex gap-2 w-full sm:w-auto justify-end">
+                <button
+                  className="btn btn-sm btn-ghost text-red-400 hover:bg-red-950/30 rounded-xl"
+                  onClick={() => reviewRequest("rejected", request._id)}
+                >
+                  Reject
+                </button>
+                <button
+                  className="btn btn-sm btn-primary rounded-xl px-4 shadow-lg shadow-primary/20"
+                  onClick={() => reviewRequest("accepted", request._id)}
+                >
+                  Accept
+                </button>
+              </div>
             </div>
-            <div className="text-left m-4 p-4 ">
-              <h2 className="font-bold text-xl">
-                {firstName + " " + lastName}
-              </h2>
-              {age && gender && <p>{age + " " + gender}</p>}
-              <p>{about}</p>
-            </div>
-            <div className="">
-              <button
-                className="btn btn-secondary mx-2"
-                onClick={() => reviewRequest("accepted", request._id)}
-              >
-                Accept
-              </button>
-              <button
-                className="btn btn-primary mx-2"
-                onClick={() => reviewRequest("rejected", request._id)}
-              >
-                Reject
-              </button>
-            </div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
   );
 };

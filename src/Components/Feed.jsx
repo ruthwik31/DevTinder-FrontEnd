@@ -8,36 +8,42 @@ import UserCard from "./UserCard";
 const Feed = () => {
   const dispatch = useDispatch();
   const feed = useSelector((store) => store.feed);
-  console.log(feed);
+
   const getFeed = async () => {
     if (feed) return;
     try {
-      const feed = await axios.get(BASE_URL + "/user/feed", {
+      const feedRes = await axios.get(BASE_URL + "/user/feed", {
         withCredentials: true,
       });
-      dispatch(addFeed(feed.data));
-      // console.log(feed);
+      dispatch(addFeed(feedRes.data));
     } catch (err) {
       console.log(err);
     }
   };
+
   useEffect(() => {
     getFeed();
-  });
+  }, []);
 
-  if (!feed) return;
+  if (!feed) return null;
 
   if (feed.length <= 0)
     return (
-      <h1 className=" flex justify-center m-52 text-3xl">No more users!!!!</h1>
-    );
-  return (
-    feed && (
-      <div className="flex flex-col items-center gap-4 my-5">
-        {feed && feed.map((user) => <UserCard key={user._id} user={user} />)}
-        {/* <UserCard user={feed[0]} /> */}
+      <div className="flex flex-col items-center justify-center min-h-[60vh] px-4">
+        <div className="card bg-base-300 w-full max-w-md shadow-2xl p-8 border border-gray-800 text-center animate-fade-in">
+          <div className="text-6xl mb-4">✨</div>
+          <h2 className="text-2xl font-bold text-white mb-2">That's everyone!</h2>
+          <p className="text-gray-400">
+            No more developer profiles available. Try checking back later or refine your profile to match more developers.
+          </p>
+        </div>
       </div>
-    )
+    );
+
+  return (
+    <div className="flex justify-center items-center my-10 min-h-[60vh] px-4">
+      <UserCard user={feed[0]} />
+    </div>
   );
 };
 
